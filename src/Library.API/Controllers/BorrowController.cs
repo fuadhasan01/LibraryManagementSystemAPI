@@ -16,6 +16,7 @@ public class BorrowController : ControllerBase
     private readonly IRepository<Member> _memberRepository;
     private readonly IRepository<BorrowTransaction> _borrowRepository;
     private readonly IRepository<User> _userRepository;
+    private readonly IRepository<Reservation> _reservationRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<BorrowController> _logger;
@@ -25,6 +26,7 @@ public class BorrowController : ControllerBase
         IRepository<Member> memberRepository,
         IRepository<BorrowTransaction> borrowRepository,
         IRepository<User> userRepository,
+        IRepository<Reservation> reservationRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper,
         ILogger<BorrowController> logger)
@@ -33,6 +35,7 @@ public class BorrowController : ControllerBase
         _memberRepository = memberRepository;
         _borrowRepository = borrowRepository;
         _userRepository = userRepository;
+        _reservationRepository = reservationRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _logger = logger;
@@ -106,6 +109,7 @@ public class BorrowController : ControllerBase
             dto.MemberName = user != null ? $"{user.FirstName} {user.LastName}" : "Unknown";
             dto.MemberEmail = user?.Email ?? string.Empty;
 
+            await FulfillReservation(request.BookId, request.MemberId);
             _logger.LogInformation("Book borrowed successfully - Transaction: {TransactionId}", transaction.Id);
             return Ok(new { message = "Book borrowed successfully", data = dto });
         }
@@ -322,6 +326,36 @@ public class BorrowController : ControllerBase
         {
             _logger.LogError(ex, "Error getting current borrows for member ID: {MemberId}", memberId);
             return StatusCode(500, new { message = "An error occurred while retrieving current borrows" });
+        }
+    }
+
+    private async Task FulfillReservation(Guid bookId, Guid memberId)
+    {
+        var reservations = await _reservationRepository.FindAsync(
+            r => r.BookId == bookId &&
+                 r.Status == ReservationStatus.Active &&
+                 r.MemberId == memberId);
+
+        var reservation = reservations.FirstOrDefault();
+        if (reservation != null)
+        {
+            reservation.Status = ReservationStatus.Fulfilled;
+            reservation.UpdatedAt = DateTime.UtcNow;
+            await _reservationRepository.UpdateAsync(reservation);
+            await UpdateQueuePositions(bookId);
+        }
+    }
+
+    private async Task UpdateQueuePositions(Guid bookId)
+    {
+        var activeReservations = await _reservationRepository.FindAsync(
+            r => r.BookId == bookId && r.Status == ReservationStatus.Active);
+
+        var position = 1;
+        foreach (var reservation in activeReservations.OrderBy(r => r.ReservationDate))
+        {
+            reservation.QueuePosition = position++;
+            await _reservationRepository.UpdateAsync(reservation);
         }
     }
 }
