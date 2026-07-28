@@ -2,3 +2,66 @@
 SELECT "MigrationId", "ProductVersion"
 FROM "__EFMigrationsHistory"
 ORDER BY "MigrationId";
+[2026-07-28 16:12:30.556 +06:00 INF] Now listening on: http://localhost:5247
+[2026-07-28 16:12:30.611 +06:00 INF] Application started. Press Ctrl+C to shut down.
+[2026-07-28 16:12:30.613 +06:00 INF] Hosting environment: Development
+[2026-07-28 16:12:30.616 +06:00 INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+[2026-07-28 16:12:45.473 +06:00 WRN] Failed to determine the https port for redirect.
+[2026-07-28 16:12:56.373 +06:00 INF] Application is shutting down...
+[2026-07-28 16:16:34.128 +06:00 WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert
+[2026-07-28 16:16:34.286 +06:00 INF] Now listening on: https://localhost:7144
+[2026-07-28 16:16:34.290 +06:00 INF] Now listening on: http://localhost:5247
+[2026-07-28 16:16:34.419 +06:00 INF] Application started. Press Ctrl+C to shut down.
+[2026-07-28 16:16:34.423 +06:00 INF] Hosting environment: Development
+[2026-07-28 16:16:34.427 +06:00 INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+[2026-07-28 16:18:23.749 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 16:18:23.979 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 16:32:28.418 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 16:32:28.454 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 16:34:27.205 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 16:34:27.210 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 16:36:51.876 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 16:36:51.882 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 16:46:10.693 +06:00 WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert
+[2026-07-28 16:46:10.840 +06:00 INF] Now listening on: https://localhost:7144
+[2026-07-28 16:46:10.844 +06:00 INF] Now listening on: http://localhost:5247
+[2026-07-28 16:46:10.962 +06:00 INF] Application started. Press Ctrl+C to shut down.
+[2026-07-28 16:46:10.966 +06:00 INF] Hosting environment: Development
+[2026-07-28 16:46:10.969 +06:00 INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+[2026-07-28 16:58:48.592 +06:00 WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert
+[2026-07-28 16:58:48.746 +06:00 INF] Now listening on: https://localhost:7144
+[2026-07-28 16:58:48.752 +06:00 INF] Now listening on: http://localhost:5247
+[2026-07-28 16:58:48.896 +06:00 INF] Application started. Press Ctrl+C to shut down.
+[2026-07-28 16:58:48.899 +06:00 INF] Hosting environment: Development
+[2026-07-28 16:58:48.903 +06:00 INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+[2026-07-28 16:59:24.568 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 16:59:24.816 +06:00 INF] JWT self-validation SUCCESS for user admin@library.com
+[2026-07-28 16:59:24.820 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 17:05:33.138 +06:00 WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert
+[2026-07-28 17:05:33.267 +06:00 INF] Now listening on: https://localhost:7144
+[2026-07-28 17:05:33.272 +06:00 INF] Now listening on: http://localhost:5247
+[2026-07-28 17:05:33.385 +06:00 INF] Application started. Press Ctrl+C to shut down.
+[2026-07-28 17:05:33.389 +06:00 INF] Hosting environment: Development
+[2026-07-28 17:05:33.394 +06:00 INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+[2026-07-28 17:06:06.386 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 17:06:06.625 +06:00 INF] JWT self-validation SUCCESS for user admin@library.com
+[2026-07-28 17:06:06.631 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 17:08:06.134 +06:00 INF] Getting books with filters - Page: 1, Search: null, Genre: null
+[2026-07-28 17:08:06.148 +06:00 WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+[2026-07-28 17:08:06.152 +06:00 WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+[2026-07-28 17:14:21.871 +06:00 WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert
+[2026-07-28 17:14:21.998 +06:00 INF] Now listening on: https://localhost:7144
+[2026-07-28 17:14:22.002 +06:00 INF] Now listening on: http://localhost:5247
+[2026-07-28 17:14:22.133 +06:00 INF] Application started. Press Ctrl+C to shut down.
+[2026-07-28 17:14:22.138 +06:00 INF] Hosting environment: Development
+[2026-07-28 17:14:22.140 +06:00 INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+[2026-07-28 17:15:00.558 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 17:15:00.755 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 17:16:40.830 +06:00 INF] Login attempt for email: admin@library.com
+[2026-07-28 17:16:40.845 +06:00 INF] Login successful for email: admin@library.com
+[2026-07-28 17:17:01.290 +06:00 INF] Getting books with filters - Page: 1, Search: null, Genre: null
+[2026-07-28 17:17:01.308 +06:00 WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+[2026-07-28 17:17:01.313 +06:00 WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+[2026-07-28 17:17:14.874 +06:00 INF] Creating new book: Domain-Driven Design
+[2026-07-28 17:17:15.018 +06:00 INF] Book created successfully with ID: "66144546-b0f7-474b-b448-daf2ae1a8aa7"
+[2026-07-28 17:17:50.645 +06:00 INF] Getting books with filters - Page: 1, Search: null, Genre: null
