@@ -2,6 +2,7 @@
 using Library.Application.DTOs.Auth;
 using Library.Application.DTOs.Books;
 using Library.Application.DTOs.Borrow;
+using Library.Application.DTOs.Branches;
 using Library.Application.DTOs.Members;
 using Library.Application.DTOs.Reservation;
 using Library.Domain.Entities;
@@ -52,6 +53,31 @@ namespace Library.Application.Mappings
                 .ForMember(dest => dest.ReservationDate, opt => opt.MapFrom(src => DateTime.UtcNow))
                 .ForMember(dest => dest.ExpiryDate, opt => opt.MapFrom(src => DateTime.UtcNow.AddDays(src.HoldDays)))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => ReservationStatus.Active));
+
+
+            // Add these mappings For Branch
+            CreateMap<Branch, BranchDto>()
+                .ForMember(dest => dest.OpeningTime, opt => opt.MapFrom(src => src.OpeningTime.ToString(@"hh\:mm")))
+                .ForMember(dest => dest.ClosingTime, opt => opt.MapFrom(src => src.ClosingTime.ToString(@"hh\:mm")));
+
+            CreateMap<CreateBranchRequest, Branch>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => Guid.NewGuid()))
+                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
+                .ForMember(dest => dest.OpeningTime, opt => opt.MapFrom(src => TimeSpan.Parse(src.OpeningTime)))
+                .ForMember(dest => dest.ClosingTime, opt => opt.MapFrom(src => TimeSpan.Parse(src.ClosingTime)))
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTime.UtcNow));
+
+            CreateMap<UpdateBranchRequest, Branch>()
+                .ForMember(dest => dest.OpeningTime, opt => opt.MapFrom(src => TimeSpan.Parse(src.OpeningTime)))
+                .ForMember(dest => dest.ClosingTime, opt => opt.MapFrom(src => TimeSpan.Parse(src.ClosingTime)))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTime.UtcNow))
+                .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
+
+            CreateMap<BranchInventory, BranchInventoryDto>()
+                .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.Branch.Name))
+                .ForMember(dest => dest.BookTitle, opt => opt.MapFrom(src => src.Book.Title))
+                .ForMember(dest => dest.BookAuthor, opt => opt.MapFrom(src => src.Book.Author))
+                .ForMember(dest => dest.BookISBN, opt => opt.MapFrom(src => src.Book.ISBN));
         }
     }
 }

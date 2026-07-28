@@ -1,16 +1,18 @@
-using System.Text;
 using Library.API.Configuration;
+using Library.API.Data;
+using Library.API.Extensions;
 using Library.API.Middleware;
 using Library.API.Services;
+using Library.Application;
 using Library.Domain.Entities;
 using Library.Infrastructure;
-using Library.Application;
 using Library.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -127,6 +129,8 @@ builder.Services.AddAuthorization(options =>
 
 // Register Services
 builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IBranchService, BranchService>();
+builder.Services.AddScoped<SeedDataService>();
 
 // Add Infrastructure Layer
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -189,127 +193,17 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await SeedTestDataAsync(dbContext);
+    try
+    {
+        await dbContext.Database.MigrateAsync();
+        // Use the extension method to seed data
+        await app.SeedDataAsync();
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "An error occurred while migrating the database");
+        throw;
+    }
 }
 
 await app.RunAsync();
-
-// Add this method to Program.cs
-async Task SeedTestDataAsync(ApplicationDbContext context)
-{
-    // Create admin user if not exists
-    if (!context.Users.Any(u => u.Email == "admin@library.com"))
-    {
-        var adminUser = new User
-        {
-            Id = Guid.NewGuid(),
-            Email = "admin@library.com",
-            PasswordHash = "Admin@123",
-            FirstName = "Admin",
-            LastName = "User",
-            Role = UserRole.Admin,
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow,
-            CreatedBy = "System"
-        };
-        await context.Users.AddAsync(adminUser);
-    }
-
-    // Create librarian user
-    if (!context.Users.Any(u => u.Email == "librarian@library.com"))
-    {
-        var librarianUser = new User
-        {
-            Id = Guid.NewGuid(),
-            Email = "librarian@library.com",
-            PasswordHash = "Librarian@123",
-            FirstName = "Librarian",
-            LastName = "User",
-            Role = UserRole.Librarian,
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow,
-            CreatedBy = "System"
-        };
-        await context.Users.AddAsync(librarianUser);
-    }
-
-    // Create sample member
-    if (!context.Users.Any(u => u.Email == "member@library.com"))
-    {
-        var memberUser = new User
-        {
-            Id = Guid.NewGuid(),
-            Email = "member@library.com",
-            PasswordHash = "Member@123",
-            FirstName = "John",
-            LastName = "Doe",
-            Role = UserRole.Member,
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow,
-            CreatedBy = "System"
-        };
-        await context.Users.AddAsync(memberUser);
-        await context.SaveChangesAsync();
-
-        var member = new Member
-        {
-            Id = Guid.NewGuid(),
-            UserId = memberUser.Id,
-            MembershipNumber = GenerateMembershipNumber(),
-            Phone = "+1234567890",
-            Address = "123 Main St, City",
-            MembershipDate = DateTime.UtcNow,
-            MembershipExpiryDate = DateTime.UtcNow.AddYears(1),
-            IsActive = true,
-            OutstandingFines = 0,
-            MaxBooksAllowed = 5,
-            CurrentBorrowedCount = 0,
-            CreatedAt = DateTime.UtcNow,
-            CreatedBy = "System"
-        };
-        await context.Members.AddAsync(member);
-    }
-
-    // Create sample books
-    var sampleBooks = new[]
-    {
-        new { Title = "Clean Code", Author = "Robert C. Martin", ISBN = "978-0132350884", Copies = 3 },
-        new { Title = "Domain-Driven Design", Author = "Eric Evans", ISBN = "978-0321125217", Copies = 2 },
-        new { Title = "Design Patterns", Author = "Erich Gamma", ISBN = "978-0201633610", Copies = 4 },
-        new { Title = "Refactoring", Author = "Martin Fowler", ISBN = "978-0201485677", Copies = 2 },
-        new { Title = "The Pragmatic Programmer", Author = "David Thomas", ISBN = "978-0201616224", Copies = 3 }
-    };
-
-    foreach (var bookData in sampleBooks)
-    {
-        if (!context.Books.Any(b => b.ISBN == bookData.ISBN))
-        {
-            var book = new Book
-            {
-                Id = Guid.NewGuid(),
-                Title = bookData.Title,
-                Author = bookData.Author,
-                ISBN = bookData.ISBN,
-                Publisher = "Sample Publisher",
-                PublicationYear = 2000,
-                Genre = "Technology",
-                Description = $"A comprehensive guide about {bookData.Title}",
-                TotalCopies = bookData.Copies,
-                AvailableCopies = bookData.Copies,
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = "System"
-            };
-            await context.Books.AddAsync(book);
-        }
-    }
-
-    await context.SaveChangesAsync();
-}
-
-string GenerateMembershipNumber()
-{
-    var prefix = "LIB";
-    var year = DateTime.UtcNow.Year.ToString().Substring(2);
-    var random = new Random().Next(10000, 99999).ToString();
-    return $"{prefix}-{year}-{random}";
-}

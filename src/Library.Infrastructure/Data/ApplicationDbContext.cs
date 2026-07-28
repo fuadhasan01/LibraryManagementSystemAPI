@@ -22,6 +22,8 @@ namespace Library.Infrastructure.Data
         public DbSet<Member> Members { get; set; }
         public DbSet<BorrowTransaction> BorrowTransactions { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<Branch> Branches { get; set; }
+        public DbSet<BranchInventory> BranchInventory { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
