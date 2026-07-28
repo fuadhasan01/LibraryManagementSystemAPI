@@ -76,3 +76,23 @@ ORDER BY "MigrationId";
 2026-07-28 17:29:32.851 +06:00 [INF] Getting members with filters - Page: 1, Search: null
 2026-07-28 17:29:32.878 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
 2026-07-28 17:29:32.883 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-28 18:25:38.402 +06:00 [WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert
+2026-07-28 18:25:38.565 +06:00 [INF] Now listening on: https://localhost:7144
+2026-07-28 18:25:38.571 +06:00 [INF] Now listening on: http://localhost:5247
+2026-07-28 18:25:38.738 +06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-07-28 18:25:38.743 +06:00 [INF] Hosting environment: Development
+2026-07-28 18:25:38.747 +06:00 [INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+2026-07-28 18:30:33.438 +06:00 [WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert
+2026-07-28 18:30:33.568 +06:00 [INF] Now listening on: https://localhost:7144
+2026-07-28 18:30:33.573 +06:00 [INF] Now listening on: http://localhost:5247
+2026-07-28 18:30:33.746 +06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-07-28 18:30:33.749 +06:00 [INF] Hosting environment: Development
+2026-07-28 18:30:33.752 +06:00 [INF] Content root path: C:\Fuad\WorkStation\LibraryManagementSystemAPI\src\Library.API
+2026-07-28 18:30:53.951 +06:00 [INF] Login attempt for email: admin@library.com
+2026-07-28 18:30:54.175 +06:00 [INF] Login successful for email: admin@library.com
+2026-07-28 18:31:21.967 +06:00 [INF] Getting borrow history with filters
+2026-07-28 18:31:21.978 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-28 18:31:21.982 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-28 18:31:34.456 +06:00 [INF] Getting reservations with filters
+2026-07-28 18:31:34.460 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-28 18:31:34.463 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.

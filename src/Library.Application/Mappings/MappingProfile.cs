@@ -3,6 +3,7 @@ using Library.Application.DTOs.Auth;
 using Library.Application.DTOs.Books;
 using Library.Application.DTOs.Borrow;
 using Library.Application.DTOs.Members;
+using Library.Application.DTOs.Reservation;
 using Library.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -43,6 +44,14 @@ namespace Library.Application.Mappings
                 .ForMember(dest => dest.BorrowDate, opt => opt.MapFrom(src => DateTime.UtcNow))
                 .ForMember(dest => dest.DueDate, opt => opt.MapFrom(src => DateTime.UtcNow.AddDays(src.LoanPeriodDays)))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => BorrowStatus.Borrowed));
+
+            // Add these mappings For Reservation
+            CreateMap<Reservation, ReservationDto>();
+            CreateMap<CreateReservationRequest, Reservation>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => Guid.NewGuid()))
+                .ForMember(dest => dest.ReservationDate, opt => opt.MapFrom(src => DateTime.UtcNow))
+                .ForMember(dest => dest.ExpiryDate, opt => opt.MapFrom(src => DateTime.UtcNow.AddDays(src.HoldDays)))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => ReservationStatus.Active));
         }
     }
 }
