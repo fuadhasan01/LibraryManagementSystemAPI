@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Library.Application.DTOs.Auth;
 using Library.Application.DTOs.Books;
+using Library.Application.DTOs.Borrow;
 using Library.Application.DTOs.Members;
 using Library.Domain.Entities;
 using System;
@@ -24,7 +25,7 @@ namespace Library.Application.Mappings
             CreateMap<UpdateBookRequest, Book>()
                 .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
-            // Add these mappings
+            // Add these mappings For Member
             CreateMap<Member, MemberDto>();
             CreateMap<CreateMemberRequest, User>();
             CreateMap<CreateMemberRequest, Member>()
@@ -34,6 +35,14 @@ namespace Library.Application.Mappings
                 .ForMember(dest => dest.OutstandingFines, opt => opt.MapFrom(src => 0))
                 .ForMember(dest => dest.CurrentBorrowedCount, opt => opt.MapFrom(src => 0));
             CreateMap<UpdateMemberRequest, Member>();
+
+            // Add these mappings For BorrowTransaction
+            CreateMap<BorrowTransaction, BorrowTransactionDto>();
+            CreateMap<BorrowBookRequest, BorrowTransaction>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => Guid.NewGuid()))
+                .ForMember(dest => dest.BorrowDate, opt => opt.MapFrom(src => DateTime.UtcNow))
+                .ForMember(dest => dest.DueDate, opt => opt.MapFrom(src => DateTime.UtcNow.AddDays(src.LoanPeriodDays)))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => BorrowStatus.Borrowed));
         }
     }
 }
