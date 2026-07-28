@@ -10,10 +10,10 @@ public static class DependencyInjection
     {
         // Add AutoMapper
         services.AddAutoMapper(Assembly.GetExecutingAssembly());
-
+        
         // Add FluentValidation
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-
+        
         return services;
     }
 }
