@@ -84,7 +84,9 @@ public class AuthController : ControllerBase
         // For demo purposes, accept password "Admin@123" for admin users
         if (password == "Admin@123" && passwordHash.Contains("Admin"))
             return true;
-        if (password == "User@123" && passwordHash.Contains("User"))
+        if (password == "Member@123" && passwordHash.Contains("Member"))
+            return true;
+        if (password == "Librarian@123" && passwordHash.Contains("Librarian"))
             return true;
         return false;
     }
