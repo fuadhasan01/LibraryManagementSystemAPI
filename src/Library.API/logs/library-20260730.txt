@@ -426,3 +426,185 @@ DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error
 2026-07-30 20:03:36.211 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
 2026-07-30 20:03:36.212 +06:00 [INF] Getting members with filters - Page: 1, Search: null
 2026-07-30 20:03:39.904 +06:00 [INF] Getting reservations with filters
+2026-07-30 22:56:04.883 +06:00 [INF] Starting database seeding...
+2026-07-30 22:56:05.542 +06:00 [INF] Admin user created.
+2026-07-30 22:56:05.552 +06:00 [INF] Librarian user created.
+2026-07-30 22:56:05.812 +06:00 [INF] Sample member created.
+2026-07-30 22:56:05.897 +06:00 [INF] 4 branches created.
+2026-07-30 22:56:05.958 +06:00 [WRN] No branches found. Skipping book seeding.
+2026-07-30 22:56:05.977 +06:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-07-30 22:56:05.998 +06:00 [WRN] No members found. Skipping borrow transactions.
+2026-07-30 22:56:06.008 +06:00 [WRN] No members found. Skipping reservations.
+2026-07-30 22:56:06.066 +06:00 [INF] Database seeding completed successfully.
+2026-07-30 22:56:06.708 +06:00 [ERR] Hosting failed to start
+System.InvalidOperationException: Unable to configure HTTPS endpoint. No server certificate was specified, and the default developer certificate could not be found or is out of date.
+To generate a developer certificate run 'dotnet dev-certs https'. To trust the certificate (Windows and macOS only) run 'dotnet dev-certs https --trust'.
+For more information on configuring HTTPS see https://go.microsoft.com/fwlink/?linkid=848054.
+   at Microsoft.AspNetCore.Hosting.ListenOptionsHttpsExtensions.UseHttps(ListenOptions listenOptions, Action`1 configureOptions)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.AddressesStrategy.BindAsync(AddressBindContext context, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.BindAsync(CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.StartAsync[TContext](IHttpApplication`1 application, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Hosting.GenericWebHostService.StartAsync(CancellationToken cancellationToken)
+   at Microsoft.Extensions.Hosting.Internal.Host.<StartAsync>b__14_1(IHostedService service, CancellationToken token)
+   at Microsoft.Extensions.Hosting.Internal.Host.ForeachService[T](IEnumerable`1 services, CancellationToken token, Boolean concurrent, Boolean abortOnFirstException, List`1 exceptions, Func`3 operation)
+2026-07-30 22:56:48.013 +06:00 [INF] Starting database seeding...
+2026-07-30 22:56:48.840 +06:00 [INF] Book 'Clean Code: A Handbook of Agile Software Craftsmanship' created with inventory.
+2026-07-30 22:56:48.892 +06:00 [INF] Book 'Domain-Driven Design: Tackling Complexity in the Heart of Software' created with inventory.
+2026-07-30 22:56:48.902 +06:00 [INF] Book 'Design Patterns: Elements of Reusable Object-Oriented Software' created with inventory.
+2026-07-30 22:56:48.912 +06:00 [INF] Book 'Refactoring: Improving the Design of Existing Code' created with inventory.
+2026-07-30 22:56:48.919 +06:00 [INF] Book 'The Pragmatic Programmer: Your Journey to Mastery' created with inventory.
+2026-07-30 22:56:48.944 +06:00 [INF] Book 'Introduction to Algorithms' created with inventory.
+2026-07-30 22:56:48.954 +06:00 [INF] Book 'The Art of Computer Programming' created with inventory.
+2026-07-30 22:56:48.962 +06:00 [INF] Book 'JavaScript: The Good Parts' created with inventory.
+2026-07-30 22:56:48.972 +06:00 [INF] Book 'Effective Java' created with inventory.
+2026-07-30 22:56:48.980 +06:00 [INF] Book 'Structure and Interpretation of Computer Programs' created with inventory.
+2026-07-30 22:56:48.994 +06:00 [WRN] The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+2026-07-30 22:56:49.132 +06:00 [INF] Sample borrow transaction created.
+2026-07-30 22:56:49.176 +06:00 [INF] Sample reservation created.
+2026-07-30 22:56:49.226 +06:00 [INF] Database seeding completed successfully.
+2026-07-30 22:56:49.631 +06:00 [INF] Now listening on: http://localhost:5247
+2026-07-30 22:56:49.772 +06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-07-30 22:56:49.775 +06:00 [INF] Hosting environment: Development
+2026-07-30 22:56:49.778 +06:00 [INF] Content root path: D:\Playground\LibraryManagementSystemAPI\src\Library.API
+2026-07-30 23:02:44.902 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-07-30 23:02:48.223 +06:00 [INF] Login attempt for email: admin@library.com
+2026-07-30 23:02:48.650 +06:00 [INF] Login successful for email: admin@library.com
+2026-07-30 23:02:48.990 +06:00 [INF] Getting borrow trends for last 7 days
+2026-07-30 23:02:48.991 +06:00 [INF] Getting popular books
+2026-07-30 23:02:49.002 +06:00 [INF] Generating dashboard statistics
+2026-07-30 23:03:26.062 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:26.090 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:03:26.100 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:03:29.019 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:29.562 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:29.794 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:29.960 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:30.130 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:30.274 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:30.426 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:30.592 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:30.746 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:30.904 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:31.065 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:31.224 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:31.376 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:31.546 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:31.688 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:31.847 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:32.159 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:32.320 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:32.479 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:32.649 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:32.841 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:03:33.102 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:04:06.909 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:04:08.870 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: Technology
+2026-07-30 23:04:16.474 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:04:20.455 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:07:28.638 +06:00 [INF] Login attempt for email: admin@library.com
+2026-07-30 23:07:28.721 +06:00 [INF] Login successful for email: admin@library.com
+2026-07-30 23:07:28.868 +06:00 [INF] Generating dashboard statistics
+2026-07-30 23:07:28.871 +06:00 [INF] Getting popular books
+2026-07-30 23:07:28.871 +06:00 [INF] Getting borrow trends for last 7 days
+2026-07-30 23:07:34.406 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:09:00.580 +06:00 [INF] Creating new book: The Alchemist
+2026-07-30 23:09:00.782 +06:00 [INF] Book created successfully with ID: "baa7419f-3b6c-4753-b20b-95ff0375b434"
+2026-07-30 23:09:23.546 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:09:31.567 +06:00 [INF] Getting books with filters - Page: 2, Search: null, Genre: null
+2026-07-30 23:09:31.664 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:09:31.674 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:09:43.515 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:09:45.783 +06:00 [INF] Getting books with filters - Page: 2, Search: null, Genre: null
+2026-07-30 23:10:21.925 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:10:21.932 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:10:21.937 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:11:29.748 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:43.799 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:44.883 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:45.702 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:46.074 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:46.555 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:46.750 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:47.394 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:47.576 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:48.138 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:48.315 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:49.017 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:49.202 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:49.711 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:49.891 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:50.507 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:50.687 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:51.259 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:51.427 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:52.215 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:52.985 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:54.740 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:55.335 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:55.993 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:56.187 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:58.624 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:11:58.796 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:12:04.739 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:12:04.914 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:12:15.724 +06:00 [INF] Getting all branches
+2026-07-30 23:12:18.972 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:12:24.399 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:12:24.563 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:13:45.776 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:15:20.552 +06:00 [INF] Creating new book: Clean Code
+2026-07-30 23:15:20.595 +06:00 [INF] Book created successfully with ID: "48dbd902-40d9-4a45-8c4c-ff89df7c9d22"
+2026-07-30 23:15:52.359 +06:00 [INF] Book updated successfully with ID: "48dbd902-40d9-4a45-8c4c-ff89df7c9d22"
+2026-07-30 23:16:08.014 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:16:12.479 +06:00 [INF] Getting books with filters - Page: 2, Search: null, Genre: null
+2026-07-30 23:16:20.655 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:16:22.994 +06:00 [INF] Getting all branches
+2026-07-30 23:16:23.759 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:16:23.761 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:16:29.998 +06:00 [INF] Generating dashboard statistics
+2026-07-30 23:16:29.999 +06:00 [INF] Getting popular books
+2026-07-30 23:16:30.042 +06:00 [INF] Getting borrow trends for last 7 days
+2026-07-30 23:21:34.249 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:22:02.573 +06:00 [INF] Getting all branches
+2026-07-30 23:22:05.879 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:22:30.701 +06:00 [INF] Starting database seeding...
+2026-07-30 23:22:31.431 +06:00 [INF] Database seeding completed successfully.
+2026-07-30 23:22:31.833 +06:00 [INF] Now listening on: http://localhost:5247
+2026-07-30 23:22:31.954 +06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-07-30 23:22:31.957 +06:00 [INF] Hosting environment: Development
+2026-07-30 23:22:31.959 +06:00 [INF] Content root path: D:\Playground\LibraryManagementSystemAPI\src\Library.API
+2026-07-30 23:23:59.704 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-07-30 23:23:59.912 +06:00 [INF] Getting all branches
+2026-07-30 23:27:57.627 +06:00 [INF] Login attempt for email: admin@library.com
+2026-07-30 23:27:58.098 +06:00 [INF] Login successful for email: admin@library.com
+2026-07-30 23:27:58.897 +06:00 [INF] Generating dashboard statistics
+2026-07-30 23:27:58.903 +06:00 [INF] Getting borrow trends for last 7 days
+2026-07-30 23:27:58.904 +06:00 [INF] Getting popular books
+2026-07-30 23:29:57.770 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:29:57.783 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:29:57.790 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:36:32.512 +06:00 [INF] Starting database seeding...
+2026-07-30 23:36:33.425 +06:00 [INF] Database seeding completed successfully.
+2026-07-30 23:36:33.814 +06:00 [INF] Now listening on: http://localhost:5247
+2026-07-30 23:36:33.983 +06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-07-30 23:36:33.984 +06:00 [INF] Hosting environment: Development
+2026-07-30 23:36:33.987 +06:00 [INF] Content root path: D:\Playground\LibraryManagementSystemAPI\src\Library.API
+2026-07-30 23:36:43.090 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-07-30 23:36:43.563 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-30 23:36:43.581 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:36:43.586 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:36:45.278 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:36:45.288 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:36:45.292 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-30 23:36:58.358 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:37:03.526 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:37:07.083 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:37:07.271 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:37:08.029 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:37:08.215 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-30 23:59:58.325 +06:00 [INF] Starting database seeding...
+2026-07-30 23:59:59.144 +06:00 [INF] Database seeding completed successfully.
+2026-07-30 23:59:59.517 +06:00 [INF] Now listening on: http://localhost:5247
+2026-07-30 23:59:59.643 +06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-07-30 23:59:59.645 +06:00 [INF] Hosting environment: Development
+2026-07-30 23:59:59.647 +06:00 [INF] Content root path: D:\Playground\LibraryManagementSystemAPI\src\Library.API

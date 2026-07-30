@@ -130,6 +130,11 @@ builder.Services.AddAuthorization(options =>
 // Register Services
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IBranchService, BranchService>();
+builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IBorrowService, BorrowService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<SeedDataService>();
 
 // Add Infrastructure Layer

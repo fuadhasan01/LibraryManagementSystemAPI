@@ -1,0 +1,13 @@
+2026-07-31 00:06:14.974 +06:00 [WRN] Failed to determine the https port for redirect.
+2026-07-31 00:06:15.223 +06:00 [INF] Generating dashboard statistics
+2026-07-31 00:06:15.242 +06:00 [INF] Getting popular books
+2026-07-31 00:06:15.243 +06:00 [INF] Getting borrow trends for last 7 days
+2026-07-31 00:06:16.588 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-31 00:06:16.596 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-31 00:06:16.600 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-31 00:06:17.981 +06:00 [INF] Getting members with filters - Page: 1, Search: null
+2026-07-31 00:06:17.984 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-31 00:06:17.986 +06:00 [WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+2026-07-31 00:06:19.436 +06:00 [INF] Getting all branches
+2026-07-31 00:06:20.035 +06:00 [INF] Getting books with filters - Page: 1, Search: null, Genre: null
+2026-07-31 00:06:20.036 +06:00 [INF] Getting members with filters - Page: 1, Search: null

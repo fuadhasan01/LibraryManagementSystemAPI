@@ -1,0 +1,579 @@
+﻿using Library.Application.DTOs.Reports;
+using Library.Application.Interfaces;
+using Library.Domain.Entities;
+using Microsoft.Extensions.Logging;
+
+namespace Library.API.Services;
+
+public interface IReportService
+{
+    Task<DashboardStatsDto> GetDashboardStatsAsync();
+
+    Task<IEnumerable<BookStatisticsDto>> GetPopularBooksAsync(
+        int limit,
+        DateTime? fromDate,
+        DateTime? toDate);
+
+    Task<IEnumerable<MemberActivityDto>> GetActiveMembersAsync(
+        int limit,
+        DateTime? fromDate,
+        DateTime? toDate);
+
+    Task<IEnumerable<BorrowTrendDto>> GetBorrowTrendsAsync(
+        int days,
+        string interval);
+
+    Task<IEnumerable<OverdueReportDto>> GetOverdueBooksAsync();
+
+    Task<object> GetInventoryReportAsync();
+
+    Task<object> GetFineReportAsync();
+}
+
+public class ReportService : IReportService
+{
+    private readonly IRepository<Book> _bookRepository;
+    private readonly IRepository<Member> _memberRepository;
+    private readonly IRepository<BorrowTransaction> _borrowRepository;
+    private readonly IRepository<Reservation> _reservationRepository;
+    private readonly IRepository<User> _userRepository;
+    private readonly ILogger<ReportService> _logger;
+
+    public ReportService(
+        IRepository<Book> bookRepository,
+        IRepository<Member> memberRepository,
+        IRepository<BorrowTransaction> borrowRepository,
+        IRepository<Reservation> reservationRepository,
+        IRepository<User> userRepository,
+        ILogger<ReportService> logger)
+    {
+        _bookRepository = bookRepository;
+        _memberRepository = memberRepository;
+        _borrowRepository = borrowRepository;
+        _reservationRepository = reservationRepository;
+        _userRepository = userRepository;
+        _logger = logger;
+    }
+
+    public async Task<DashboardStatsDto> GetDashboardStatsAsync()
+    {
+        _logger.LogInformation(
+            "Generating dashboard statistics");
+
+        var books = await _bookRepository.GetAllAsync();
+        var members = await _memberRepository.GetAllAsync();
+        var borrows = await _borrowRepository.GetAllAsync();
+        var reservations = await _reservationRepository.GetAllAsync();
+
+        return new DashboardStatsDto
+        {
+            TotalBooks = books.Count(),
+            AvailableBooks = books.Sum(b => b.AvailableCopies),
+            BorrowedBooks = books.Sum(
+                b => b.TotalCopies - b.AvailableCopies),
+
+            TotalMembers = members.Count(),
+            ActiveMembers = members.Count(
+                m => m.IsActive),
+
+            TotalBorrows = borrows.Count(),
+            ActiveBorrows = borrows.Count(
+                b => b.Status == BorrowStatus.Borrowed),
+
+            OverdueBorrows = borrows.Count(
+                b => b.Status == BorrowStatus.Overdue),
+
+            TotalReservations = reservations.Count(),
+            ActiveReservations = reservations.Count(
+                r => r.Status == ReservationStatus.Active),
+
+            TotalFines = borrows.Sum(
+                b => b.FineAmount ?? 0),
+
+            OutstandingFines = members.Sum(
+                m => m.OutstandingFines),
+
+            ReportDate = DateTime.UtcNow
+        };
+    }
+
+    public async Task<IEnumerable<BookStatisticsDto>> GetPopularBooksAsync(
+        int limit,
+        DateTime? fromDate,
+        DateTime? toDate)
+    {
+        _logger.LogInformation(
+            "Getting popular books");
+
+        var borrows = await _borrowRepository.GetAllAsync();
+
+        if (fromDate.HasValue)
+        {
+            borrows = borrows.Where(
+                b => b.BorrowDate >= fromDate.Value);
+        }
+
+        if (toDate.HasValue)
+        {
+            borrows = borrows.Where(
+                b => b.BorrowDate <= toDate.Value);
+        }
+
+        var bookBorrowCounts = borrows
+            .GroupBy(b => b.BookId)
+            .Select(g => new
+            {
+                BookId = g.Key,
+                BorrowCount = g.Count()
+            })
+            .OrderByDescending(x => x.BorrowCount)
+            .Take(limit)
+            .ToList();
+
+        var popularBooks = new List<BookStatisticsDto>();
+
+        foreach (var item in bookBorrowCounts)
+        {
+            var book = await _bookRepository.GetByIdAsync(
+                item.BookId);
+
+            if (book == null)
+                continue;
+
+            var reservations =
+                await _reservationRepository.FindAsync(
+                    r => r.BookId == item.BookId &&
+                         r.Status == ReservationStatus.Active);
+
+            var reservationCount = reservations.Count();
+
+            popularBooks.Add(new BookStatisticsDto
+            {
+                BookId = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                ISBN = book.ISBN,
+                TotalCopies = book.TotalCopies,
+                AvailableCopies = book.AvailableCopies,
+                BorrowedCopies =
+                    book.TotalCopies - book.AvailableCopies,
+                TotalBorrows = item.BorrowCount,
+                CurrentReservations = reservationCount,
+
+                PopularityScore = CalculatePopularityScore(
+                    item.BorrowCount,
+                    book.TotalCopies,
+                    reservationCount)
+            });
+        }
+
+        return popularBooks;
+    }
+
+    public async Task<IEnumerable<MemberActivityDto>> GetActiveMembersAsync(
+        int limit,
+        DateTime? fromDate,
+        DateTime? toDate)
+    {
+        _logger.LogInformation(
+            "Getting active members");
+
+        var borrows = await _borrowRepository.GetAllAsync();
+
+        if (fromDate.HasValue)
+        {
+            borrows = borrows.Where(
+                b => b.BorrowDate >= fromDate.Value);
+        }
+
+        if (toDate.HasValue)
+        {
+            borrows = borrows.Where(
+                b => b.BorrowDate <= toDate.Value);
+        }
+
+        var memberActivity = borrows
+            .GroupBy(b => b.MemberId)
+            .Select(g => new
+            {
+                MemberId = g.Key,
+                BorrowCount = g.Count(),
+                LastActivity = g.Max(
+                    b => b.BorrowDate)
+            })
+            .OrderByDescending(
+                x => x.BorrowCount)
+            .Take(limit)
+            .ToList();
+
+        var activeMembers = new List<MemberActivityDto>();
+
+        foreach (var item in memberActivity)
+        {
+            var member = await _memberRepository.GetByIdAsync(
+                item.MemberId);
+
+            if (member == null)
+                continue;
+
+            var user = await _userRepository.GetByIdAsync(
+                member.UserId);
+
+            var reservations =
+                await _reservationRepository.FindAsync(
+                    r => r.MemberId == item.MemberId);
+
+            activeMembers.Add(new MemberActivityDto
+            {
+                MemberId = member.Id,
+                MemberName = user != null
+                    ? $"{user.FirstName} {user.LastName}"
+                    : "Unknown",
+
+                Email = user?.Email ?? string.Empty,
+
+                MembershipNumber =
+                    member.MembershipNumber,
+
+                TotalBorrows =
+                    item.BorrowCount,
+
+                CurrentBorrows =
+                    member.CurrentBorrowedCount,
+
+                TotalReservations =
+                    reservations.Count(),
+
+                OutstandingFines =
+                    member.OutstandingFines,
+
+                LastActivityDate =
+                    item.LastActivity,
+
+                IsActive =
+                    member.IsActive
+            });
+        }
+
+        return activeMembers;
+    }
+
+    public async Task<IEnumerable<BorrowTrendDto>> GetBorrowTrendsAsync(
+        int days,
+        string interval)
+    {
+        _logger.LogInformation(
+            "Getting borrow trends for last {Days} days",
+            days);
+
+        var startDate =
+            DateTime.UtcNow.AddDays(-days);
+
+        var borrows =
+            await _borrowRepository.FindAsync(
+                b => b.BorrowDate >= startDate);
+
+        var returns =
+            borrows.Where(
+                b => b.ReturnDate.HasValue);
+
+        var trends =
+            new List<BorrowTrendDto>();
+
+        if (interval.Equals(
+                "day",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            for (var i = 0; i <= days; i++)
+            {
+                var date =
+                    startDate.AddDays(i).Date;
+
+                trends.Add(new BorrowTrendDto
+                {
+                    Date = date,
+
+                    Borrows = borrows.Count(
+                        b => b.BorrowDate.Date == date),
+
+                    Returns = returns.Count(
+                        r => r.ReturnDate!.Value.Date == date),
+
+                    NetBorrows = 0
+                });
+            }
+        }
+        else if (interval.Equals(
+                     "week",
+                     StringComparison.OrdinalIgnoreCase))
+        {
+            for (var i = 0; i <= days / 7; i++)
+            {
+                var weekStart =
+                    startDate.AddDays(i * 7).Date;
+
+                var weekEnd =
+                    weekStart.AddDays(7);
+
+                trends.Add(new BorrowTrendDto
+                {
+                    Date = weekStart,
+
+                    Borrows = borrows.Count(
+                        b => b.BorrowDate.Date >= weekStart &&
+                             b.BorrowDate.Date < weekEnd),
+
+                    Returns = returns.Count(
+                        r => r.ReturnDate!.Value.Date >= weekStart &&
+                             r.ReturnDate.Value.Date < weekEnd),
+
+                    NetBorrows = 0
+                });
+            }
+        }
+
+        var runningTotal = 0;
+
+        foreach (var trend in trends)
+        {
+            runningTotal +=
+                trend.Borrows - trend.Returns;
+
+            trend.NetBorrows =
+                runningTotal;
+        }
+
+        return trends;
+    }
+
+    public async Task<IEnumerable<OverdueReportDto>> GetOverdueBooksAsync()
+    {
+        _logger.LogInformation(
+            "Getting overdue books report");
+
+        var now = DateTime.UtcNow;
+
+        var overdueBorrows =
+            await _borrowRepository.FindAsync(
+                b => b.Status == BorrowStatus.Overdue ||
+                     (b.Status == BorrowStatus.Borrowed &&
+                      b.DueDate < now));
+
+        var overdueReports =
+            new List<OverdueReportDto>();
+
+        foreach (var borrow in overdueBorrows)
+        {
+            var book =
+                await _bookRepository.GetByIdAsync(
+                    borrow.BookId);
+
+            var member =
+                await _memberRepository.GetByIdAsync(
+                    borrow.MemberId);
+
+            var user = member != null
+                ? await _userRepository.GetByIdAsync(
+                    member.UserId)
+                : null;
+
+            var daysOverdue =
+                Math.Max(
+                    0,
+                    (now - borrow.DueDate).Days);
+
+            var fineAmount =
+                daysOverdue * 1.0m;
+
+            overdueReports.Add(new OverdueReportDto
+            {
+                TransactionId =
+                    borrow.Id,
+
+                BookTitle =
+                    book?.Title ?? "Unknown",
+
+                MemberName = user != null
+                    ? $"{user.FirstName} {user.LastName}"
+                    : "Unknown",
+
+                MemberEmail =
+                    user?.Email ?? string.Empty,
+
+                BorrowDate =
+                    borrow.BorrowDate,
+
+                DueDate =
+                    borrow.DueDate,
+
+                DaysOverdue =
+                    daysOverdue,
+
+                FineAmount =
+                    fineAmount,
+
+                Status =
+                    borrow.Status.ToString()
+            });
+        }
+
+        return overdueReports;
+    }
+
+    public async Task<object> GetInventoryReportAsync()
+    {
+        _logger.LogInformation(
+            "Getting inventory report");
+
+        var books =
+            await _bookRepository.GetAllAsync();
+
+        var inventoryReport = books
+            .Select(book => new
+            {
+                book.Id,
+                book.Title,
+                book.Author,
+                book.ISBN,
+                book.Genre,
+                book.TotalCopies,
+                book.AvailableCopies,
+                book.Location,
+
+                BorrowedCopies =
+                    book.TotalCopies -
+                    book.AvailableCopies,
+
+                AvailabilityRate =
+                    book.TotalCopies > 0
+                        ? Math.Round(
+                            (decimal)book.AvailableCopies /
+                            book.TotalCopies *
+                            100,
+                            2)
+                        : 0
+            })
+            .OrderByDescending(
+                b => b.BorrowedCopies)
+            .ToList();
+
+        var totalCopies =
+            books.Sum(b => b.TotalCopies);
+
+        var availableCopies =
+            books.Sum(b => b.AvailableCopies);
+
+        return new
+        {
+            totalBooks = books.Count(),
+
+            totalCopies,
+
+            availableCopies,
+
+            borrowedCopies =
+                totalCopies -
+                availableCopies,
+
+            overallAvailabilityRate =
+                totalCopies > 0
+                    ? Math.Round(
+                        (decimal)availableCopies /
+                        totalCopies *
+                        100,
+                        2)
+                    : 0,
+
+            inventory = inventoryReport
+        };
+    }
+
+    public async Task<object> GetFineReportAsync()
+    {
+        _logger.LogInformation(
+            "Getting fine report");
+
+        var members =
+            await _memberRepository.FindAsync(
+                m => m.OutstandingFines > 0);
+
+        var fineReports =
+            new List<object>();
+
+        foreach (var member in members)
+        {
+            var user =
+                await _userRepository.GetByIdAsync(
+                    member.UserId);
+
+            var borrows =
+                await _borrowRepository.FindAsync(
+                    b => b.MemberId == member.Id &&
+                         b.FineAmount > 0);
+
+            fineReports.Add(new
+            {
+                member.Id,
+
+                member.MembershipNumber,
+
+                Name = user != null
+                    ? $"{user.FirstName} {user.LastName}"
+                    : "Unknown",
+
+                Email =
+                    user?.Email ?? string.Empty,
+
+                OutstandingFines =
+                    member.OutstandingFines,
+
+                TotalFinesAccumulated =
+                    borrows.Sum(
+                        b => b.FineAmount ?? 0),
+
+                NumberOfOverdueItems =
+                    borrows.Count(
+                        b => b.Status ==
+                             BorrowStatus.Overdue),
+
+                LastUpdated =
+                    DateTime.UtcNow
+            });
+        }
+
+        var totalOutstandingFines =
+            members.Sum(
+                m => m.OutstandingFines);
+
+        return new
+        {
+            totalMembersWithFines =
+                fineReports.Count,
+
+            totalOutstandingFines,
+
+            fineReports
+        };
+    }
+
+    private double CalculatePopularityScore(
+        int borrowCount,
+        int totalCopies,
+        int reservationCount)
+    {
+        var borrowScore = borrowCount * 0.6;
+
+        var availabilityScore = totalCopies > 0
+                ? (1.0 - (double)totalCopies /
+                   (borrowCount + 1)) * 0.3
+                : 0;
+
+        var reservationScore = reservationCount * 0.1;
+
+        return Math.Round(
+            borrowScore +
+            availabilityScore +
+            reservationScore,
+            2);
+    }
+}

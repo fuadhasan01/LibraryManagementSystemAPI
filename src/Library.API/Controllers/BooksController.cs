@@ -1,7 +1,5 @@
-﻿using AutoMapper;
+﻿using Library.API.Services;
 using Library.Application.DTOs.Books;
-using Library.Application.Interfaces;
-using Library.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,17 +10,14 @@ namespace Library.API.Controllers;
 [Authorize]
 public class BooksController : ControllerBase
 {
-    private readonly IRepository<Book> _bookRepository;
-    private readonly IMapper _mapper;
+    private readonly IBookService _bookService;
     private readonly ILogger<BooksController> _logger;
 
     public BooksController(
-        IRepository<Book> bookRepository,
-        IMapper mapper,
+        IBookService bookService,
         ILogger<BooksController> logger)
     {
-        _bookRepository = bookRepository;
-        _mapper = mapper;
+        _bookService = bookService;
         _logger = logger;
     }
 
@@ -35,24 +30,28 @@ public class BooksController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Getting books with filters - Page: {Page}, Search: {Search}, Genre: {Genre}",
-                page, search, genre);
-
-            var books = await _bookRepository.GetPagedAsync(page, pageSize);
-            var bookDtos = _mapper.Map<IEnumerable<BookDto>>(books);
+            var result = await _bookService.GetAllBooksAsync(
+                page,
+                pageSize,
+                search,
+                genre);
 
             return Ok(new
             {
-                data = bookDtos,
+                data = result.Data,
                 page,
                 pageSize,
-                total = await _bookRepository.CountAsync(b => true)
+                total = result.Total
             });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting books");
-            return StatusCode(500, new { message = "An error occurred while retrieving books" });
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while retrieving books"
+            });
         }
     }
 
@@ -61,70 +60,91 @@ public class BooksController : ControllerBase
     {
         try
         {
-            var book = await _bookRepository.GetByIdAsync(id);
-            if (book == null)
-                return NotFound(new { message = "Book not found" });
+            var book = await _bookService.GetBookByIdAsync(id);
 
-            var bookDto = _mapper.Map<BookDto>(book);
-            return Ok(bookDto);
+            return Ok(book);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new
+            {
+                message = "Book not found"
+            });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error getting book with ID: {BookId}", id);
-            return StatusCode(500, new { message = "An error occurred while retrieving the book" });
+            _logger.LogError(
+                ex,
+                "Error getting book with ID: {BookId}",
+                id);
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while retrieving the book"
+            });
         }
     }
 
     [HttpPost]
     [Authorize(Roles = "Admin,Librarian")]
-    public async Task<IActionResult> CreateBook([FromBody] CreateBookRequest request)
+    public async Task<IActionResult> CreateBook(
+        [FromBody] CreateBookRequest request)
     {
         try
         {
-            _logger.LogInformation("Creating new book: {Title}", request.Title);
+            var book = await _bookService.CreateBookAsync(request);
 
-            var book = _mapper.Map<Book>(request);
-            book.Id = Guid.NewGuid();
-            book.CreatedAt = DateTime.UtcNow;
-            book.AvailableCopies = request.TotalCopies;
-
-            await _bookRepository.AddAsync(book);
-
-            var bookDto = _mapper.Map<BookDto>(book);
-
-            _logger.LogInformation("Book created successfully with ID: {BookId}", book.Id);
-            return CreatedAtAction(nameof(GetBookById), new { id = book.Id }, bookDto);
+            return CreatedAtAction(
+                nameof(GetBookById),
+                new { id = book.Id },
+                book);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating book");
-            return StatusCode(500, new { message = "An error occurred while creating the book" });
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while creating the book"
+            });
         }
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin,Librarian")]
-    public async Task<IActionResult> UpdateBook(Guid id, [FromBody] UpdateBookRequest request)
+    public async Task<IActionResult> UpdateBook(
+        Guid id,
+        [FromBody] UpdateBookRequest request)
     {
         try
         {
-            var book = await _bookRepository.GetByIdAsync(id);
-            if (book == null)
-                return NotFound(new { message = "Book not found" });
+            await _bookService.UpdateBookAsync(
+                id,
+                request);
 
-            // Update book properties
-            _mapper.Map(request, book);
-            book.UpdatedAt = DateTime.UtcNow;
-
-            await _bookRepository.UpdateAsync(book);
-
-            _logger.LogInformation("Book updated successfully with ID: {BookId}", id);
-            return Ok(new { message = "Book updated successfully" });
+            return Ok(new
+            {
+                message = "Book updated successfully"
+            });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new
+            {
+                message = "Book not found"
+            });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating book with ID: {BookId}", id);
-            return StatusCode(500, new { message = "An error occurred while updating the book" });
+            _logger.LogError(
+                ex,
+                "Error updating book with ID: {BookId}",
+                id);
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while updating the book"
+            });
         }
     }
 
@@ -134,19 +154,31 @@ public class BooksController : ControllerBase
     {
         try
         {
-            var book = await _bookRepository.GetByIdAsync(id);
-            if (book == null)
-                return NotFound(new { message = "Book not found" });
+            await _bookService.DeleteBookAsync(id);
 
-            await _bookRepository.DeleteAsync(book);
-
-            _logger.LogInformation("Book deleted successfully with ID: {BookId}", id);
-            return Ok(new { message = "Book deleted successfully" });
+            return Ok(new
+            {
+                message = "Book deleted successfully"
+            });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new
+            {
+                message = "Book not found"
+            });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error deleting book with ID: {BookId}", id);
-            return StatusCode(500, new { message = "An error occurred while deleting the book" });
+            _logger.LogError(
+                ex,
+                "Error deleting book with ID: {BookId}",
+                id);
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while deleting the book"
+            });
         }
     }
 }

@@ -1,6 +1,5 @@
-﻿using AutoMapper;
+﻿using Library.API.Services;
 using Library.Application.DTOs.Reservation;
-using Library.Application.Interfaces;
 using Library.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,29 +11,12 @@ namespace Library.API.Controllers;
 [Authorize]
 public class ReservationsController : ControllerBase
 {
-    private readonly IRepository<Book> _bookRepository;
-    private readonly IRepository<Member> _memberRepository;
-    private readonly IRepository<Reservation> _reservationRepository;
-    private readonly IRepository<User> _userRepository;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
+    private readonly IReservationService _reservationService;
     private readonly ILogger<ReservationsController> _logger;
 
-    public ReservationsController(
-        IRepository<Book> bookRepository,
-        IRepository<Member> memberRepository,
-        IRepository<Reservation> reservationRepository,
-        IRepository<User> userRepository,
-        IUnitOfWork unitOfWork,
-        IMapper mapper,
-        ILogger<ReservationsController> logger)
+    public ReservationsController(IReservationService reservationService, ILogger<ReservationsController> logger)
     {
-        _bookRepository = bookRepository;
-        _memberRepository = memberRepository;
-        _reservationRepository = reservationRepository;
-        _userRepository = userRepository;
-        _unitOfWork = unitOfWork;
-        _mapper = mapper;
+        _reservationService = reservationService;
         _logger = logger;
     }
 
@@ -49,26 +31,8 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Getting reservations with filters");
-
-            var reservations = await _reservationRepository.GetPagedAsync(page, pageSize);
-            var reservationDtos = new List<ReservationDto>();
-
-            foreach (var reservation in reservations)
-            {
-                var dto = await MapReservationToDto(reservation);
-                reservationDtos.Add(dto);
-            }
-
-            var total = await _reservationRepository.CountAsync(r => true);
-
-            return Ok(new
-            {
-                data = reservationDtos,
-                page,
-                pageSize,
-                total
-            });
+            var result = await _reservationService.GetAllReservationsAsync(page, pageSize, bookId, memberId, status);
+            return Ok(result);
         }
         catch (Exception ex)
         {
@@ -82,12 +46,11 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            var reservation = await _reservationRepository.GetByIdAsync(id);
-            if (reservation == null)
-                return NotFound(new { message = "Reservation not found" });
-
-            var dto = await MapReservationToDto(reservation);
-            return Ok(dto);
+            return Ok(await _reservationService.GetReservationByIdAsync(id));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
         }
         catch (Exception ex)
         {
@@ -101,25 +64,7 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            var reservations = await _reservationRepository.FindAsync(
-                r => r.BookId == bookId && r.Status == ReservationStatus.Active);
-
-            var book = await _bookRepository.GetByIdAsync(bookId);
-            var reservationDtos = new List<ReservationDto>();
-
-            foreach (var reservation in reservations)
-            {
-                var dto = await MapReservationToDto(reservation);
-                reservationDtos.Add(dto);
-            }
-
-            return Ok(new
-            {
-                bookId,
-                bookTitle = book?.Title ?? "Unknown",
-                queueLength = reservationDtos.Count,
-                reservations = reservationDtos.OrderBy(r => r.QueuePosition)
-            });
+            return Ok(await _reservationService.GetReservationsForBookAsync(bookId));
         }
         catch (Exception ex)
         {
@@ -133,18 +78,7 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            var reservations = await _reservationRepository.FindAsync(
-                r => r.MemberId == memberId);
-
-            var reservationDtos = new List<ReservationDto>();
-
-            foreach (var reservation in reservations)
-            {
-                var dto = await MapReservationToDto(reservation);
-                reservationDtos.Add(dto);
-            }
-
-            return Ok(reservationDtos);
+            return Ok(await _reservationService.GetReservationsForMemberAsync(memberId));
         }
         catch (Exception ex)
         {
@@ -159,62 +93,19 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Creating reservation - Book: {BookId}, Member: {MemberId}",
-                request.BookId, request.MemberId);
-
-            await _unitOfWork.BeginTransactionAsync();
-
-            // Validate book exists
-            var book = await _bookRepository.GetByIdAsync(request.BookId);
-            if (book == null)
-                return NotFound(new { message = "Book not found" });
-
-            // Validate member exists and is active
-            var member = await _memberRepository.GetByIdAsync(request.MemberId);
-            if (member == null)
-                return NotFound(new { message = "Member not found" });
-
-            if (!member.IsActive)
-                return BadRequest(new { message = "Member account is inactive" });
-
-            // Check if member already has an active reservation for this book
-            var existingReservations = await _reservationRepository.FindAsync(
-                r => r.BookId == request.BookId &&
-                     r.MemberId == request.MemberId &&
-                     r.Status == ReservationStatus.Active);
-
-            if (existingReservations.Any())
-                return Conflict(new { message = "Member already has an active reservation for this book" });
-
-            // Calculate queue position
-            var activeReservations = await _reservationRepository.FindAsync(
-                r => r.BookId == request.BookId && r.Status == ReservationStatus.Active);
-
-            var queuePosition = activeReservations.Count() + 1;
-
-            // Create reservation
-            var reservation = new Reservation
-            {
-                Id = Guid.NewGuid(),
-                BookId = request.BookId,
-                MemberId = request.MemberId,
-                ReservationDate = DateTime.UtcNow,
-                ExpiryDate = DateTime.UtcNow.AddDays(request.HoldDays),
-                Status = ReservationStatus.Active,
-                QueuePosition = queuePosition
-            };
-
-            await _reservationRepository.AddAsync(reservation);
-            await _unitOfWork.CommitTransactionAsync();
-
-            var dto = await MapReservationToDto(reservation);
-
-            _logger.LogInformation("Reservation created successfully with ID: {ReservationId}", reservation.Id);
-            return CreatedAtAction(nameof(GetReservationById), new { id = reservation.Id }, dto);
+            var reservation = await _reservationService.CreateReservationAsync(request);
+            return CreatedAtAction(nameof(GetReservationById), new { id = reservation.Id }, reservation);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
         }
         catch (Exception ex)
         {
-            await _unitOfWork.RollbackTransactionAsync();
             _logger.LogError(ex, "Error creating reservation");
             return StatusCode(500, new { message = "An error occurred while creating the reservation" });
         }
@@ -226,33 +117,15 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            var reservation = await _reservationRepository.GetByIdAsync(id);
-            if (reservation == null)
-                return NotFound(new { message = "Reservation not found" });
-
-            // If fulfilling reservation, check if book is available
-            if (request.Status == ReservationStatus.Fulfilled)
-            {
-                var book = await _bookRepository.GetByIdAsync(reservation.BookId);
-                if (book == null || book.AvailableCopies <= 0)
-                    return BadRequest(new { message = "Book is not available for fulfillment" });
-            }
-
-            reservation.Status = request.Status;
-            reservation.UpdatedAt = DateTime.UtcNow;
-            await _reservationRepository.UpdateAsync(reservation);
-
-            // If cancelled or expired, update queue positions
-            if (request.Status == ReservationStatus.Cancelled || request.Status == ReservationStatus.Expired)
-            {
-                await UpdateQueuePositions(reservation.BookId);
-            }
-
-            _logger.LogInformation("Reservation status updated - ID: {ReservationId}, Status: {Status}",
-                id, request.Status);
-
-            var dto = await MapReservationToDto(reservation);
-            return Ok(dto);
+            return Ok(await _reservationService.UpdateReservationStatusAsync(id, request));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
@@ -267,18 +140,12 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            var reservation = await _reservationRepository.GetByIdAsync(id);
-            if (reservation == null)
-                return NotFound(new { message = "Reservation not found" });
-
-            reservation.Status = ReservationStatus.Cancelled;
-            reservation.UpdatedAt = DateTime.UtcNow;
-            await _reservationRepository.UpdateAsync(reservation);
-
-            await UpdateQueuePositions(reservation.BookId);
-
-            _logger.LogInformation("Reservation cancelled - ID: {ReservationId}", id);
+            await _reservationService.CancelReservationAsync(id);
             return Ok(new { message = "Reservation cancelled successfully" });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
         }
         catch (Exception ex)
         {
@@ -293,67 +160,13 @@ public class ReservationsController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Processing expired reservations");
-
-            var expiredReservations = await _reservationRepository.FindAsync(
-                r => r.Status == ReservationStatus.Active && r.ExpiryDate < DateTime.UtcNow);
-
-            var processed = 0;
-
-            foreach (var reservation in expiredReservations)
-            {
-                reservation.Status = ReservationStatus.Expired;
-                reservation.UpdatedAt = DateTime.UtcNow;
-                await _reservationRepository.UpdateAsync(reservation);
-                processed++;
-            }
-
-            // Update queue positions for affected books
-            var bookIds = expiredReservations.Select(r => r.BookId).Distinct();
-            foreach (var bookId in bookIds)
-            {
-                await UpdateQueuePositions(bookId);
-            }
-
-            _logger.LogInformation("Processed {Count} expired reservations", processed);
-            return Ok(new
-            {
-                message = $"Processed {processed} expired reservations",
-                processed
-            });
+            var processed = await _reservationService.ProcessExpiredReservationsAsync();
+            return Ok(new { message = $"Processed {processed} expired reservations", processed });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing expired reservations");
             return StatusCode(500, new { message = "An error occurred while processing expired reservations" });
         }
-    }
-
-    private async Task UpdateQueuePositions(Guid bookId)
-    {
-        var activeReservations = await _reservationRepository.FindAsync(
-            r => r.BookId == bookId && r.Status == ReservationStatus.Active);
-
-        var position = 1;
-        foreach (var reservation in activeReservations.OrderBy(r => r.ReservationDate))
-        {
-            reservation.QueuePosition = position++;
-            await _reservationRepository.UpdateAsync(reservation);
-        }
-    }
-
-    private async Task<ReservationDto> MapReservationToDto(Reservation reservation)
-    {
-        var book = await _bookRepository.GetByIdAsync(reservation.BookId);
-        var member = await _memberRepository.GetByIdAsync(reservation.MemberId);
-        var user = member != null ? await _userRepository.GetByIdAsync(member.UserId) : null;
-
-        var dto = _mapper.Map<ReservationDto>(reservation);
-        dto.BookTitle = book?.Title ?? "Unknown";
-        dto.BookAuthor = book?.Author ?? "Unknown";
-        dto.MemberName = user != null ? $"{user.FirstName} {user.LastName}" : "Unknown";
-        dto.MemberEmail = user?.Email ?? string.Empty;
-
-        return dto;
     }
 }

@@ -1,7 +1,5 @@
-﻿using AutoMapper;
+﻿using Library.API.Services;
 using Library.Application.DTOs.Members;
-using Library.Application.Interfaces;
-using Library.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,20 +10,14 @@ namespace Library.API.Controllers;
 [Authorize]
 public class MembersController : ControllerBase
 {
-    private readonly IRepository<Member> _memberRepository;
-    private readonly IRepository<User> _userRepository;
-    private readonly IMapper _mapper;
+    private readonly IMemberService _memberService;
     private readonly ILogger<MembersController> _logger;
 
     public MembersController(
-        IRepository<Member> memberRepository,
-        IRepository<User> userRepository,
-        IMapper mapper,
+        IMemberService memberService,
         ILogger<MembersController> logger)
     {
-        _memberRepository = memberRepository;
-        _userRepository = userRepository;
-        _mapper = mapper;
+        _memberService = memberService;
         _logger = logger;
     }
 
@@ -39,36 +31,28 @@ public class MembersController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Getting members with filters - Page: {Page}, Search: {Search}", page, search);
-
-            var members = await _memberRepository.GetPagedAsync(page, pageSize);
-            var memberDtos = new List<MemberDto>();
-
-            foreach (var member in members)
-            {
-                var user = await _userRepository.GetByIdAsync(member.UserId);
-                var dto = _mapper.Map<MemberDto>(member);
-                dto.Email = user?.Email ?? string.Empty;
-                dto.FirstName = user?.FirstName ?? string.Empty;
-                dto.LastName = user?.LastName ?? string.Empty;
-                memberDtos.Add(dto);
-            }
-
-            var total = await _memberRepository.CountAsync(m =>
-                !m.IsDeleted && (isActive == null || m.IsActive == isActive));
+            var result = await _memberService.GetAllMembersAsync(
+                page,
+                pageSize,
+                search,
+                isActive);
 
             return Ok(new
             {
-                data = memberDtos,
+                data = result.Data,
                 page,
                 pageSize,
-                total
+                total = result.Total
             });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting members");
-            return StatusCode(500, new { message = "An error occurred while retrieving members" });
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while retrieving members"
+            });
         }
     }
 
@@ -78,22 +62,28 @@ public class MembersController : ControllerBase
     {
         try
         {
-            var member = await _memberRepository.GetByIdAsync(id);
-            if (member == null)
-                return NotFound(new { message = "Member not found" });
+            var member = await _memberService.GetMemberByIdAsync(id);
 
-            var user = await _userRepository.GetByIdAsync(member.UserId);
-            var dto = _mapper.Map<MemberDto>(member);
-            dto.Email = user?.Email ?? string.Empty;
-            dto.FirstName = user?.FirstName ?? string.Empty;
-            dto.LastName = user?.LastName ?? string.Empty;
-
-            return Ok(dto);
+            return Ok(member);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new
+            {
+                message = "Member not found"
+            });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error getting member with ID: {MemberId}", id);
-            return StatusCode(500, new { message = "An error occurred while retrieving the member" });
+            _logger.LogError(
+                ex,
+                "Error getting member with ID: {MemberId}",
+                id);
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while retrieving the member"
+            });
         }
     }
 
@@ -103,132 +93,101 @@ public class MembersController : ControllerBase
     {
         try
         {
-            var members = await _memberRepository.FindAsync(m => m.UserId == userId);
-            var member = members.FirstOrDefault();
+            var member = await _memberService.GetMemberByUserIdAsync(userId);
 
-            if (member == null)
-                return NotFound(new { message = "Member not found for this user" });
-
-            var user = await _userRepository.GetByIdAsync(member.UserId);
-            var dto = _mapper.Map<MemberDto>(member);
-            dto.Email = user?.Email ?? string.Empty;
-            dto.FirstName = user?.FirstName ?? string.Empty;
-            dto.LastName = user?.LastName ?? string.Empty;
-
-            return Ok(dto);
+            return Ok(member);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new
+            {
+                message = "Member not found for this user"
+            });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error getting member for user ID: {UserId}", userId);
-            return StatusCode(500, new { message = "An error occurred while retrieving the member" });
+            _logger.LogError(
+                ex,
+                "Error getting member for user ID: {UserId}",
+                userId);
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while retrieving the member"
+            });
         }
     }
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> CreateMember([FromBody] CreateMemberRequest request)
+    public async Task<IActionResult> CreateMember(
+        [FromBody] CreateMemberRequest request)
     {
         try
         {
-            _logger.LogInformation("Creating new member with email: {Email}", request.Email);
+            var member = await _memberService.CreateMemberAsync(
+                request,
+                User.Identity?.Name ?? "System");
 
-            // Check if user already exists
-            var existingUsers = await _userRepository.FindAsync(u => u.Email == request.Email);
-            if (existingUsers.Any())
-                return Conflict(new { message = "User with this email already exists" });
-
-            // Create user
-            var user = new User
+            return CreatedAtAction(
+                nameof(GetMemberById),
+                new { id = member.Id },
+                member);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
             {
-                Id = Guid.NewGuid(),
-                Email = request.Email,
-                PasswordHash = request.Password, // In production, hash this
-                FirstName = request.FirstName,
-                LastName = request.LastName,
-                Role = UserRole.Member,
-                IsActive = true,
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = User.Identity?.Name ?? "System"
-            };
-
-            await _userRepository.AddAsync(user);
-
-            // Generate membership number
-            var membershipNumber = GenerateMembershipNumber();
-
-            // Create member
-            var member = new Member
-            {
-                Id = Guid.NewGuid(),
-                UserId = user.Id,
-                MembershipNumber = membershipNumber,
-                Phone = request.Phone,
-                Address = request.Address,
-                MembershipDate = DateTime.UtcNow,
-                MembershipExpiryDate = DateTime.UtcNow.AddYears(1),
-                IsActive = true,
-                OutstandingFines = 0,
-                MaxBooksAllowed = request.MaxBooksAllowed,
-                CurrentBorrowedCount = 0,
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = User.Identity?.Name ?? "System"
-            };
-
-            await _memberRepository.AddAsync(member);
-
-            var dto = _mapper.Map<MemberDto>(member);
-            dto.Email = user.Email;
-            dto.FirstName = user.FirstName;
-            dto.LastName = user.LastName;
-
-            _logger.LogInformation("Member created successfully with ID: {MemberId}", member.Id);
-            return CreatedAtAction(nameof(GetMemberById), new { id = member.Id }, dto);
+                message = ex.Message
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating member");
-            return StatusCode(500, new { message = "An error occurred while creating the member" });
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while creating the member"
+            });
         }
     }
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> UpdateMember(Guid id, [FromBody] UpdateMemberRequest request)
+    public async Task<IActionResult> UpdateMember(
+        Guid id,
+        [FromBody] UpdateMemberRequest request)
     {
         try
         {
-            var member = await _memberRepository.GetByIdAsync(id);
-            if (member == null)
-                return NotFound(new { message = "Member not found" });
+            await _memberService.UpdateMemberAsync(
+                id,
+                request,
+                User.Identity?.Name ?? "System");
 
-            var user = await _userRepository.GetByIdAsync(member.UserId);
-            if (user == null)
-                return NotFound(new { message = "User not found" });
-
-            // Update user
-            user.FirstName = request.FirstName;
-            user.LastName = request.LastName;
-            user.UpdatedAt = DateTime.UtcNow;
-            user.UpdatedBy = User.Identity?.Name ?? "System";
-
-            // Update member
-            member.Phone = request.Phone;
-            member.Address = request.Address;
-            member.IsActive = request.IsActive;
-            member.MaxBooksAllowed = request.MaxBooksAllowed;
-            member.UpdatedAt = DateTime.UtcNow;
-            member.UpdatedBy = User.Identity?.Name ?? "System";
-
-            await _userRepository.UpdateAsync(user);
-            await _memberRepository.UpdateAsync(member);
-
-            _logger.LogInformation("Member updated successfully with ID: {MemberId}", id);
-            return Ok(new { message = "Member updated successfully" });
+            return Ok(new
+            {
+                message = "Member updated successfully"
+            });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new
+            {
+                message = ex.Message
+            });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating member with ID: {MemberId}", id);
-            return StatusCode(500, new { message = "An error occurred while updating the member" });
+            _logger.LogError(
+                ex,
+                "Error updating member with ID: {MemberId}",
+                id);
+
+            return StatusCode(500, new
+            {
+                message = "An error occurred while updating the member"
+            });
         }
     }
 
@@ -238,32 +197,31 @@ public class MembersController : ControllerBase
     {
         try
         {
-            var member = await _memberRepository.GetByIdAsync(id);
-            if (member == null)
-                return NotFound(new { message = "Member not found" });
+            await _memberService.DeleteMemberAsync(id);
 
-            // Check if member has outstanding borrows
-            // This would be implemented with borrow transaction check
-
-            member.IsDeleted = true;
-            member.IsActive = false;
-            await _memberRepository.UpdateAsync(member);
-
-            _logger.LogInformation("Member deleted successfully with ID: {MemberId}", id);
-            return Ok(new { message = "Member deleted successfully" });
+            return Ok(new
+            {
+                message = "Member deleted successfully"
+            });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new
+            {
+                message = "Member not found"
+            });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error deleting member with ID: {MemberId}", id);
-            return StatusCode(500, new { message = "An error occurred while deleting the member" });
-        }
-    }
+            _logger.LogError(
+                ex,
+                "Error deleting member with ID: {MemberId}",
+                id);
 
-    private string GenerateMembershipNumber()
-    {
-        var prefix = "LIB";
-        var year = DateTime.UtcNow.Year.ToString().Substring(2);
-        var random = new Random().Next(10000, 99999).ToString();
-        return $"{prefix}-{year}-{random}";
+            return StatusCode(500, new
+            {
+                message = "An error occurred while deleting the member"
+            });
+        }
     }
 }
