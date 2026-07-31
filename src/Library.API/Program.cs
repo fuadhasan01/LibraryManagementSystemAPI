@@ -135,6 +135,7 @@ builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IBorrowService, BorrowService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<SeedDataService>();
 
 // Add Infrastructure Layer
