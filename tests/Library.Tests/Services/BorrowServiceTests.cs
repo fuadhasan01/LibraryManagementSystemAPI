@@ -4,11 +4,9 @@ using Library.Application.DTOs.Borrow;
 using Library.Application.Interfaces;
 using Library.Application.Mappings;
 using Library.Domain.Entities;
-using Library.Domain.Enums;
 using Library.Tests.Helpers;
 using Microsoft.Extensions.Logging;
 using Moq;
-using Xunit;
 
 namespace Library.Tests.Services;
 
