@@ -30,12 +30,7 @@ public class BooksController : ControllerBase
     {
         try
         {
-            var result = await _bookService.GetAllBooksAsync(
-                page,
-                pageSize,
-                search,
-                genre);
-
+            var result = await _bookService.GetAllBooksAsync(page, pageSize, search, genre);
             return Ok(new
             {
                 data = result.Data,

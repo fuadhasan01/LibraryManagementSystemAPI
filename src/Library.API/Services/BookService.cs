@@ -46,9 +46,7 @@ public class BookService : IBookService
         string? genre)
     {
         _logger.LogInformation(
-            "Getting books with filters - Page: {Page}, Search: {Search}, Genre: {Genre}",
-            page,
-            search,
+            "Getting books with filters - Page: {Page}, Search: {Search}, Genre: {Genre}", page, search,
             genre);
 
         var books = await _bookRepository.GetPagedAsync(
