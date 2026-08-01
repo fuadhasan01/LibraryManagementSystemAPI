@@ -1,4 +1,5 @@
 ﻿using Library.Domain.Entities;
+using Library.Domain.Enums;
 
 namespace Library.Tests.Helpers;
 
@@ -45,7 +46,7 @@ public static class TestDataHelper
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
-            MembershipNumber = GenerateMembershipNumber(),
+            MembershipNumber = $"TEST-{DateTime.UtcNow.Year}-{new Random().Next(10000, 99999)}",
             Phone = "+1234567890",
             Address = "123 Test St",
             MembershipDate = DateTime.UtcNow,
@@ -89,28 +90,5 @@ public static class TestDataHelper
             Status = BorrowStatus.Borrowed,
             CreatedAt = borrowDate
         };
-    }
-
-    public static Reservation CreateTestReservation(Book book, Member member)
-    {
-        return new Reservation
-        {
-            Id = Guid.NewGuid(),
-            BookId = book.Id,
-            MemberId = member.Id,
-            ReservationDate = DateTime.UtcNow,
-            ExpiryDate = DateTime.UtcNow.AddDays(7),
-            Status = ReservationStatus.Active,
-            QueuePosition = 1,
-            CreatedAt = DateTime.UtcNow
-        };
-    }
-
-    private static string GenerateMembershipNumber()
-    {
-        var prefix = "TEST";
-        var year = DateTime.UtcNow.Year.ToString().Substring(2);
-        var random = new Random().Next(10000, 99999).ToString();
-        return $"{prefix}-{year}-{random}";
     }
 }
